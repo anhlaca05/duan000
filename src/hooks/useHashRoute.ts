@@ -1,0 +1,19 @@
+import { useEffect, useState } from 'react'
+import { readRoute, setRoute } from '../utils/router'
+import type { Navigate, RouteKey } from '../types'
+
+export function useHashRoute(): { currentRoute: RouteKey; navigate: Navigate } {
+  const [currentRoute, setCurrentRoute] = useState<RouteKey>(() => readRoute())
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      setCurrentRoute(readRoute())
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    window.addEventListener('popstate', handleRouteChange)
+    return () => window.removeEventListener('popstate', handleRouteChange)
+  }, [])
+
+  return { currentRoute, navigate: setRoute }
+}
